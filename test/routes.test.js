@@ -471,7 +471,7 @@ describe('LINE webhook routes', () => {
     await signedPost(app, '/line/webhook', body, 'root-secret').expect(200);
     await noticeDone;
 
-    expect(notices).toEqual(['抱歉，这条消息我现在没能收下，请稍后再试。']);
+    expect(notices).toEqual(['抱歉，這則訊息我現在沒能收下，請稍後再試。']);
   });
 
   it('sends at most one notice per conversation per cooldown', async () => {

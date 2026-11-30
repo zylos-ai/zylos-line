@@ -19,8 +19,8 @@ describe('noticeLanguage', () => {
 
 describe('localizedNotice', () => {
   it('answers in the language of the user message, per outcome', () => {
-    expect(localizedNotice('not_stored', '你好', GENERIC_REJECT_REPLY)).toMatch(/稍后再试/);
-    expect(localizedNotice('uncertain', '你好', UNCERTAIN_REPLY)).toMatch(/再发一次/);
+    expect(localizedNotice('not_stored', '你好', GENERIC_REJECT_REPLY)).toMatch(/稍後再試/);
+    expect(localizedNotice('uncertain', '你好', UNCERTAIN_REPLY)).toMatch(/再傳一次/);
     expect(localizedNotice('not_stored', 'こんにちは', GENERIC_REJECT_REPLY)).toMatch(/もう一度お試しください/);
     expect(localizedNotice('uncertain', 'สวัสดี', UNCERTAIN_REPLY)).toMatch(/ส่งใหม่/);
   });
