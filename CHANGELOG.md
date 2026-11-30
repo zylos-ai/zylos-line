@@ -14,7 +14,7 @@
   most one per conversation every 5 minutes. Core's own error text goes only to
   the log (#10).
 - The rejection notice is sent in the language of the user's message (Thai,
-  Japanese or Chinese, otherwise English).
+  Japanese or Traditional Chinese, otherwise English).
 
 ### Fixed
 
