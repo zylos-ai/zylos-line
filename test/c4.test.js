@@ -30,11 +30,13 @@ function sender(results) {
     setImmediate(() => cb(result.error ?? null, result.stdout ?? '', ''));
   };
   const notices = [];
+  const outcomes = [];
   const send = createC4Sender({ c4Receive, execFileImpl, retryDelayMs: 1, logger: quiet });
   return {
     calls,
     notices,
-    run: (endpoint = ENDPOINT) => send('line', endpoint, 'hi', { onNotice: (text) => notices.push(text) })
+    outcomes,
+    run: (endpoint = ENDPOINT) => send('line', endpoint, 'hi', { onNotice: (text, outcome) => { notices.push(text); outcomes.push(outcome); } })
   };
 }
 
@@ -92,6 +94,7 @@ describe('sendToC4', () => {
       expect(s.calls.length).toBe(1);
       expect(s.calls[0].args).toContain('--session-group');
       expect(s.notices).toEqual(notices);
+      expect(s.outcomes).toEqual(notices.length ? [outcome] : []);
     }
   });
 

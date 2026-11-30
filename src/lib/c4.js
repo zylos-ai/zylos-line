@@ -89,8 +89,9 @@ export function createC4Sender({
    * starts, nothing was stored). NUL bytes are removed from the content.
    *
    * @param {object} [callbacks]
-   * @param {(text: string) => void} [callbacks.onNotice] - called with the text
-   *   to send the LINE user when the agent will not answer this message
+   * @param {(text: string, outcome: 'not_stored'|'uncertain') => void} [callbacks.onNotice]
+   *   - called with the (English) text to send the LINE user when the agent will
+   *   not answer this message, and the outcome it describes
    * @returns {Promise<'sent'|'committed'|'not_stored'|'uncertain'|undefined>}
    */
   return async function sendToC4(source, endpoint, content, { onNotice } = {}) {
@@ -100,7 +101,7 @@ export function createC4Sender({
     }
 
     const notify = (outcome, text) => {
-      if (onNotice) onNotice(text);
+      if (onNotice) onNotice(text, outcome);
       return outcome;
     };
 
