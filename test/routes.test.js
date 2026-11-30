@@ -444,6 +444,36 @@ describe('LINE webhook routes', () => {
     expect(notices).toEqual([{ endpoint: sent[0].endpoint, text: 'try later' }]);
   });
 
+  it('sends the notice in the language of the user message', async () => {
+    const notices = [];
+    let noticeSent;
+    const noticeDone = new Promise((resolve) => { noticeSent = resolve; });
+    app = createApp({
+      sendToC4: vi.fn((channel, endpoint, content, { onNotice } = {}) => { onNotice('try later', 'not_stored'); }),
+      sendNotice: vi.fn(async (endpoint, text) => {
+        notices.push(text);
+        noticeSent();
+      }),
+      replyTokenStore: new ReplyTokenStore({ filePath: tempFile('reply.json'), now: () => 1000 }),
+      eventDedupeStore: new EventDedupeStore({ filePath: tempFile('dedupe.json'), now: () => 1000, ttlMs: 60_000 })
+    });
+    const body = {
+      destination: 'Ubot',
+      events: [{
+        type: 'message',
+        webhookEventId: 'evt-notice-zh',
+        replyToken: 'reply-notice-zh',
+        source: { type: 'user', userId: 'U123' },
+        message: { type: 'text', text: '你好，在吗' }
+      }]
+    };
+
+    await signedPost(app, '/line/webhook', body, 'root-secret').expect(200);
+    await noticeDone;
+
+    expect(notices).toEqual(['抱歉，这条消息我现在没能收下，请稍后再试。']);
+  });
+
   it('sends at most one notice per conversation per cooldown', async () => {
     const notices = [];
     let clock = 1000;

@@ -6,6 +6,7 @@ import { ReplyTokenStore } from './lib/reply-token-store.js';
 import { buildEndpoint, formatMessage, lineSourceType, lineTargetId, parseEndpoint } from './lib/format.js';
 import { decideInboundAccess } from './lib/access.js';
 import { downloadLineMessageContent, isSafeLineMessageId } from './lib/media.js';
+import { localizedNotice } from './lib/notice-text.js';
 import { sendContent } from '../scripts/send.js';
 
 function requestPath(req) {
@@ -206,7 +207,9 @@ export function registerRoutes(app, deps = {}) {
           replyKey
         });
         const content = formatMessage(type, event.source?.userId || 'unknown', messageText, { groupName: targetId, filePath });
-        sendToC4('line', endpoint, content, { onNotice: (text) => notifyUser(endpoint, text) });
+        sendToC4('line', endpoint, content, {
+          onNotice: (text, outcome) => notifyUser(endpoint, localizedNotice(outcome, messageText, text))
+        });
       }
 
       res.json({ ok: true });

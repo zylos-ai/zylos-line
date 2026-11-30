@@ -1,6 +1,6 @@
 ---
 name: line
-version: 0.1.0
+version: 0.2.0
 description: >-
   LINE Messaging API communication channel for Zylos. Receives signed LINE
   webhook events, routes inbound messages through C4, sends replies and pushes
@@ -113,8 +113,10 @@ Core adds the `line:` namespace (e.g. `line:dm-default:Uxxxxxxxx`).
 - If Core rejects a message, Core's text goes only to the log. The user gets a
   "try again later" notice when Core stored nothing, a "may not have reached
   me" notice when the outcome is unknown, and nothing when Core already stored
-  it; at most one notice per conversation every 5 minutes. The notice uses the
-  event's reply token, then push. c4-receive runs without a timeout and is
+  it; at most one notice per conversation every 5 minutes. The notice is in the
+  language of the user's message (Thai, Japanese or Chinese when the message
+  contains those scripts, otherwise English) and uses the event's reply token,
+  then push. c4-receive runs without a timeout and is
   retried (once, after 2s) only when the process could not be started. NUL
   bytes are removed from the content.
 
