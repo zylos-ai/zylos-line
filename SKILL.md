@@ -1,6 +1,6 @@
 ---
 name: line
-version: 0.1.0
+version: 0.2.0
 description: >-
   LINE Messaging API communication channel for Zylos. Receives signed LINE
   webhook events, routes inbound messages through C4, sends replies and pushes

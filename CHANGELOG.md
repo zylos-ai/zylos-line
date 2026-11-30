@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0 - 2026-11-30
+
+### Added
+
+- Session groups for multi-session Core: each LINE DM and group goes to its own
+  session group (`line:dm-<account>:<userId>`, `line:group-<account>:<groupId>`),
+  passed to `c4-receive` only when the installed Core lists `--session-group`.
+  Older Cores receive exactly the same arguments as before (#10).
+- `scripts/session-group.js` prints the session group for an endpoint (#10).
+- A notice to the LINE user when Core rejects a message: "try again later" when
+  nothing was stored, "may not have reached me" when the outcome is unknown, at
+  most one per conversation every 5 minutes. Core's own error text goes only to
+  the log (#10).
+- The rejection notice is sent in the language of the user's message (Thai,
+  Japanese or Chinese, otherwise English).
+
+### Fixed
+
+- `c4-receive` argument errors are reported instead of being retried; account
+  ids may contain `.` (#10).
+
 ## 0.1.0 - 2026-06-22
 
 ### Added
