@@ -51,9 +51,14 @@ function isReplyTokenFailure(err) {
 }
 
 const MEDIA_MARKER_RE = /^\[MEDIA:(image|video|audio)]\s*(\S+)(?:\s+(\S+))?\s*$/i;
+const LOCAL_MEDIA_MARKER_RE = /^\[MEDIA:(?:image|video|audio|file)]\s*(?:file:|(?![a-z][a-z0-9+.-]*:)\S)/i;
 
 export async function toLineMessages(content, { config, validateMedia = validatePublicMediaUrl } = {}) {
   const lines = String(content ?? '').split(/\r?\n/);
+  if (lines.some(line => LOCAL_MEDIA_MARKER_RE.test(line))) {
+    throw new Error('LINE cannot send local media paths. Use a public HTTPS URL for images, videos, or audio.');
+  }
+
   const messages = [];
   let textBuffer = [];
 
