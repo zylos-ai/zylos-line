@@ -33,6 +33,26 @@ function stdinFrom(text) {
 }
 
 describe('scripts/send.js', () => {
+  it.each(['image', 'video', 'audio', 'file'])('rejects a local %s marker before sending', async kind => {
+    const endpoint = 'U123|type:dm|account:default';
+    const sendPush = vi.fn();
+    const sendReply = vi.fn();
+    const validateMedia = vi.fn();
+    const deps = { config: config(), replyTokenStore: tempStore(), sendPush, sendReply, validateMedia };
+    const marker = `[MEDIA:${kind}]/tmp/local example`;
+
+    expect(await main([endpoint, marker], stdinFrom(''), deps)).toBe(1);
+    const mixed = `hello\n[MEDIA:image]https://media.example.com/photo.png\n${marker}`;
+    await expect(sendContent(endpoint, mixed, deps)).rejects.toThrow('LINE cannot send local media paths');
+    expect(validateMedia).not.toHaveBeenCalled();
+    expect(sendPush).not.toHaveBeenCalled();
+    expect(sendReply).not.toHaveBeenCalled();
+  });
+
+  it.each(['report.pdf', 'file:///tmp/report.pdf'])('rejects the local file reference %s', async file => {
+    await expect(toLineMessages(`[MEDIA:file] ${file}`)).rejects.toThrow('LINE cannot send local media paths');
+  });
+
   it('consumes a replyKey once and uses reply API for the first batch', async () => {
     const store = tempStore();
     const key = store.create({
